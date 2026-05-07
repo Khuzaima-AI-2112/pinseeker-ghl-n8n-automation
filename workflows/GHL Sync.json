@@ -1,0 +1,339 @@
+{
+  "name": "GHL Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-sync",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "49a8d541-389e-4c89-a983-326fe360a487",
+      "name": "Webhook",
+      "webhookId": "615d7dc8-3a62-4f7f-a600-dcb533f1bf1f"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.workflow.name }}",
+                    "rightValue": "Event",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "f515635c-f648-45c7-917e-cdd75fb4a171"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Events"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "35a46999-10b4-4caa-b5fc-3563356fbdcb",
+                    "leftValue": "={{ $json.body.workflow.name }}",
+                    "rightValue": "League",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Leagues"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "01b5fc10-259e-46d2-8066-9f004e3db870",
+                    "leftValue": "={{ $json.body.workflow.name }}",
+                    "rightValue": "Employment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Employment"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c94fd84b-4f94-4c95-a341-476003e3c74d",
+                    "leftValue": "={{ $json.body.workflow.name }}",
+                    "rightValue": "Tournament",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Tournament"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2212a1aa-8035-45be-80ef-3c6387456875",
+                    "leftValue": "={{ $json.body.workflow.name }}",
+                    "rightValue": "Lesson",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lessons"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b0319399-c9e7-4cb2-b5e9-75382e5ee7f5",
+                    "leftValue": "={{ $json.body.workflow.name }}",
+                    "rightValue": "Contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Contact"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "99f4de78-ddf6-4c64-b53d-5fd191d7c859",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/rest/people",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": {\n    \"firstName\": \"{{ $json.body.first_name }}\",\n    \"lastName\": \"{{ $json.body.last_name }}\"\n  },\n  \"emails\": {\n    \"primaryEmail\": \"{{ $json.body.email }}\"\n  },\n  \"phones\": {\n    \"primaryPhone\": \"{{ $json.body.phone }}\"\n  },\n  \"city\": \"{{ $json.body.location.city }}\",\n  \"sourceForm\": \"{{ $json.body.workflow.name }}\",\n  \n  \"eventType\": \"{{ $json.body['Event Type'] || 'Tournament' }}\",\n  \n  \"targetDate\": {{ \n    (() => {\n      const date = $json.body['Ideal Event Date'] || $json.body['Preferred Date'] || $json.body['Ideal Date of Tournament'];\n      return date ? JSON.stringify(date) : 'null';\n    })() \n  }},\n  \n  \"targetTime\": \"{{ $json.body['Ideal Event Time'] || $json.body['Preferred Time'] || '' }}\",\n  \n  \"guestCount\": {{ parseInt($json.body['Number of Guests'] || $json.body['Approximate Number of Guests'] || 0) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        528,
+        -160
+      ],
+      "id": "cb9c7d94-cc70-4cf9-816e-27c657c1e7fb",
+      "name": "Event Inquiry Sync"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/rest/people",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": { \"firstName\": \"{{ $json.body.first_name }}\", \"lastName\": \"{{ $json.body.last_name }}\" },\n  \"emails\": { \"primaryEmail\": \"{{ $json.body.email }}\" },\n  \"phones\": { \"primaryPhone\": \"{{ $json.body.phone }}\" },\n  \"sourceForm\": \"{{ $json.body.workflow.name }}\",\n  \n  \"leagueDayPref\": \"{{ $json.body['Day of Week Preference'] }}\",\n  \"leagueSeasonPref\": \"{{ $json.body['Season Preference'] }}\",\n  \"leagueTimePref\": \"{{ $json.body['Time Preference'] }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        752,
+        -32
+      ],
+      "id": "e7ae3b95-68f9-46e8-b8b6-d506ce1a6121",
+      "name": "League Inquiry Sync"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/rest/people",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": { \"firstName\": \"{{ $json.body.first_name }}\", \"lastName\": \"{{ $json.body.last_name }}\" },\n  \"emails\": { \"primaryEmail\": \"{{ $json.body.email }}\" },\n  \"phones\": { \"primaryPhone\": \"{{ $json.body.phone }}\" },\n  \"sourceForm\": \"{{ $json.body.workflow.name }}\",\n  \n  \"inquiryNotes\": \"Notes: {{ $json.body.Notes || $json.body['What Would You Like Us to Know About You?'] }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        768,
+        160
+      ],
+      "id": "b1220e88-8a7f-4025-a83b-62aa53cda259",
+      "name": "Employment App Sync"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Event Inquiry Sync",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "League Inquiry Sync",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Employment App Sync",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Event Inquiry Sync",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Event Inquiry Sync",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Employment App Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event Inquiry Sync": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "38876d18-b06f-4c70-8b06-c63e030281a2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fea39427f331d008b94889d21d6dbae6c19f221e9661f2b3f7db4dc168d6fc3b"
+  },
+  "id": "ykOzAyWMW7VQqhAe",
+  "tags": []
+}

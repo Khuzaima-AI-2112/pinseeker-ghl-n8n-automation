@@ -1,0 +1,283 @@
+{
+  "name": "Twenty -> GHL sync",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"query\": {{ JSON.stringify($json.query) }} }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        6448,
+        2064
+      ],
+      "id": "55d5445e-37f0-403a-98e6-18ec58bc4703",
+      "name": "Get People from Twenty"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract people from the current response and store them\nconst currentResponse = $input.all()[0].json;\nconst people = currentResponse.data?.people?.edges || [];\nconst pageInfo = currentResponse.data?.people?.pageInfo || {};\n\n// Get previously collected people from workflow static data\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.allPeople) {\n  staticData.allPeople = [];\n}\n\n// Add current batch to collection\nfor (const edge of people) {\n  staticData.allPeople.push(edge.node);\n}\n\nconsole.log(`Collected ${people.length} people. Total so far: ${staticData.allPeople.length}`);\n\nreturn [{\n  json: {\n    hasNextPage: pageInfo.hasNextPage,\n    endCursor: pageInfo.endCursor,\n    currentBatchCount: people.length,\n    totalCollected: staticData.allPeople.length,\n    data: currentResponse.data\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6672,
+        2064
+      ],
+      "id": "bbe59d63-b8f1-4d5a-a452-63e9e8bf0aa8",
+      "name": "Collect People"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-hasnextpage",
+              "leftValue": "={{ $json.hasNextPage }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        6880,
+        2064
+      ],
+      "id": "b17a8dc5-224f-4c49-8d29-1b3834f6424c",
+      "name": "Has More Pages?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all collected people from static data\nconst staticData = $getWorkflowStaticData('global');\nconst allPeople = staticData.allPeople || [];\n\nconsole.log(`Total people collected: ${allPeople.length}`);\n\n// Clear static data for next run\nstaticData.allPeople = [];\n\n// Return all people as individual items for GHL sync\nreturn allPeople.map(person => ({\n  json: {\n    id: person.id,\n    firstName: person.name?.firstName || '',\n    lastName: person.name?.lastName || '',\n    email: person.emails?.primaryEmail || '',\n    phone: person.phones?.primaryPhoneNumber || '',\n    createdAt: person.createdAt || '',\n    uscheduleCustomerId: person.uscheduleCustomerId || '',\n    uscheduleAccountId: person.uscheduleAccountId || '',\n    emailStatus: person.emailStatus || '',\n    city: person.city || '',\n    jobTitle: person.jobTitle || ''\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7104,
+        2176
+      ],
+      "id": "d894336d-b2dd-4f68-a25a-2a71d8c9a05c",
+      "name": "Output All People"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7328,
+        2176
+      ],
+      "id": "63719dd2-1be6-4f68-abc4-3a5d673b2753",
+      "name": "Ready for GHL Sync"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get cursor from previous HTTP response (if looping) or null for first run\nlet cursor = null;\n\n// Check if we have data from a previous HTTP request (loop iteration)\nconst items = $input.all();\nfor (const item of items) {\n  if (item.json?.data?.people?.pageInfo?.endCursor) {\n    cursor = item.json.data.people.pageInfo.endCursor;\n    break;\n  }\n}\n\nlet cursorValue = cursor ? `\"${cursor}\"` : 'null';\n\nreturn [{\n  json: {\n    query: `query { people(first: 100, after: ${cursorValue}) { edges { node { id name { firstName lastName } emails { primaryEmail } phones { primaryPhoneNumber } createdAt uscheduleCustomerId uscheduleAccountId emailStatus city jobTitle } } pageInfo { hasNextPage endCursor } } }`,\n    cursor: cursor\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6224,
+        2064
+      ],
+      "id": "12a9485b-a8d6-4166-833a-c4fd47d19670",
+      "name": "Build GraphQL Query1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer pit-9cbf1a6f-2cc5-4446-b9e4-b6f63fe26f12"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"locationId\": \"VaIRsC9gMqaAQ1IsJ0mz\",\n  \"firstName\": \"{{ $('Output All People').item.json.firstName }}\",\n  \"lastName\": \"{{ $('Output All People').item.json.lastName }}\",\n  \"email\": \"{{ $('Output All People').item.json.email }}\",\n  \"phone\": \"{{ $('Output All People').item.json.phone }}\",\n  \"tags\": [\"Twenty CRM\", \"USchedule Import\"],\n  \"customFields\": [\n    {\n      \"key\": \"contact.customer_id\",\n      \"value\": \"{{ $('Output All People').item.json.uscheduleCustomerId }}\"\n    },\n    {\n      \"key\": \"contact.email_result\",\n      \"value\": \"{{ $('Output All People').item.json.emailStatus }}\"\n    },\n    {\n      \"key\": \"contact.created_date\",\n      \"value\": \"{{ $('Output All People').item.json.createdAt }}\"\n    }\n  ]\n}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        7536,
+        2176
+      ],
+      "id": "aaf10ae0-d34d-420e-b506-4217a4df8047",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        5968,
+        2064
+      ],
+      "id": "3861ba38-d45b-4940-b6c4-f793bcb9c09d",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get People from Twenty": {
+      "main": [
+        [
+          {
+            "node": "Collect People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect People": {
+      "main": [
+        [
+          {
+            "node": "Has More Pages?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has More Pages?": {
+      "main": [
+        [
+          {
+            "node": "Build GraphQL Query1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Output All People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output All People": {
+      "main": [
+        [
+          {
+            "node": "Ready for GHL Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build GraphQL Query1": {
+      "main": [
+        [
+          {
+            "node": "Get People from Twenty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready for GHL Sync": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build GraphQL Query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5ad6d908-07a1-4e62-a43a-f7cc0046a35a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fea39427f331d008b94889d21d6dbae6c19f221e9661f2b3f7db4dc168d6fc3b"
+  },
+  "id": "GdkhtsZxhvHqBao7",
+  "tags": []
+}

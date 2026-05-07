@@ -1,0 +1,281 @@
+{
+  "name": "Square Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "square-events",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ea14ff1d-9bce-43fd-a30e-4ff206cd8e44",
+      "name": "Webhook",
+      "webhookId": "e80ab03e-3dcc-438c-984b-eb5739bc7b57"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/rest/people",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": {\n    \"firstName\": \"{{ $('Webhook').item.json.body.data.object.customer.given_name || 'Unknown' }}\",\n    \"lastName\": \"{{ $('Webhook').item.json.body.data.object.customer.family_name || '' }}\"\n  },\n  \"emails\": {\n    \"primaryEmail\": \"{{ $('Webhook').item.json.body.data.object.customer.email_address }}\"\n  },\n  \"phones\": {\n    \"primaryPhone\": \"{{ $('Webhook').item.json.body.data.object.customer.phone_number || '' }}\"\n  },\n  \"squareCustomerId\": \"{{ $('Webhook').item.json.body.data.object.customer.id }}\",\n  \"sourceForm\": \"Square POS\",\n  \n  \"city\": \"{{ $('Webhook').item.json.body.data.object.customer.address?.locality || '' }}\",\n  \n  \"companyId\": \"{{ $('Webhook').item.json.body.data.object.customer.given_name.includes('TEST') ? 'd5edbbaa-7820-4973-8a3c-e14d651ded06' : null }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1280,
+        -224
+      ],
+      "id": "e9b7affb-5d54-492c-a89f-23670c0873de",
+      "name": "Create Person"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://crm.env1.do1.apps.pinseekerindoorgolf.com/rest/people/{{ $json.data.people.edges[0].node.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": {\n    \"firstName\": \"{{ $('Webhook').item.json.body.data.object.customer.given_name || 'Unknown' }}\",\n    \"lastName\": \"{{ $('Webhook').item.json.body.data.object.customer.family_name || '' }}\"\n  },\n  \"phones\": {\n    \"primaryPhone\": \"{{ $('Webhook').item.json.body.data.object.customer.phone_number || '' }}\"\n  },\n  \"city\": \"{{ $('Webhook').item.json.body.data.object.customer.address.locality || '' }}\",\n  \"squareCustomerId\": \"{{ $('Webhook').item.json.body.data.object.customer.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1296,
+        16
+      ],
+      "id": "4a709a33-e2c6-424d-a1c3-285a47ba1a37",
+      "name": "Update Person"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"query { people(filter: { phones: { primaryPhoneNumber: { ilike: \\\"%{{ $('Webhook').item.json.body.data.object.customer.phone_number.slice(-7) }}%\\\" } } }) { edges { node { id } } } }\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        688,
+        -144
+      ],
+      "id": "46f0799c-e061-43d3-aacd-fedade2bfc9f",
+      "name": "Search Person (Phone)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0d054d15-4c30-4c7c-84ea-7e2a0209c6fc",
+              "leftValue": "={{ $json.data.people.edges.length }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "09bf022e-9d29-453e-85a0-f37429ec6699",
+      "name": "If --> email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.env1.do1.apps.pinseekerindoorgolf.com/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkN2I1Njc0Ni04ZDgzLTQ0MTctOGFkMC1hNDBhZDkzZmZjZDUiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiZDdiNTY3NDYtOGQ4My00NDE3LThhZDAtYTQwYWQ5M2ZmY2Q1IiwiaWF0IjoxNzY0MzA1MTc1LCJleHAiOjQ5MTc5MDUxNzMsImp0aSI6ImZhOTI3MzdjLTc3YmUtNDQ3ZC1hMmZkLTBiYTcxNTU2ZGMxZiJ9.qsYAHIERuTjy87UkMXiXXJOodlY7waDc0R61xCul8k0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"query { people(filter: { emails: { primaryEmail: { ilike: \\\"{{ $('Webhook').item.json.body.data.object.customer.email_address.trim() }}\\\" } } }) { edges { node { id } } } }\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4c04daa3-03b4-4ce8-a481-83b5be42e529",
+      "name": "Search Person (email)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc7c9791-d0be-42e2-8ce8-17b29c82b858",
+              "leftValue": "={{ $json.data.people.edges.length }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        -144
+      ],
+      "id": "e4f2d3ae-abaa-4616-aa51-16ac40c809a6",
+      "name": "If --> Phone"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Search Person (email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Person (Phone)": {
+      "main": [
+        [
+          {
+            "node": "If --> Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If --> email": {
+      "main": [
+        [
+          {
+            "node": "Search Person (Phone)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Person (email)": {
+      "main": [
+        [
+          {
+            "node": "If --> email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If --> Phone": {
+      "main": [
+        [
+          {
+            "node": "Create Person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1ccb835f-59bd-4879-b8af-d582389c0b77",
+  "meta": {
+    "instanceId": "fea39427f331d008b94889d21d6dbae6c19f221e9661f2b3f7db4dc168d6fc3b"
+  },
+  "id": "BPYLkosnKPIbIPQE",
+  "tags": []
+}
